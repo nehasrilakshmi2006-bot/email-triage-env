@@ -1,0 +1,79 @@
+name: email-triage-env
+version: "1.0.0"
+description: >
+  A real-world OpenEnv environment where an AI agent learns to triage emails
+  by classifying priority, category, and routing destination.
+  Simulates a real-world inbox management task with 3 difficulty levels.
+
+author: neha-srilakshmi
+license: MIT
+
+tasks:
+  - id: task_easy
+    name: "Basic Email Prioritization"
+    description: "Classify simple emails by priority and category."
+    difficulty: easy
+    reward_range: [0.0, 1.0]
+
+  - id: task_medium
+    name: "Email Routing"
+    description: "Classify moderately complex emails and route them to the correct team."
+    difficulty: medium
+    reward_range: [0.0, 1.0]
+
+  - id: task_hard
+    name: "Complex Multi-Factor Triage"
+    description: "Handle nuanced emails involving security, legal, and HR scenarios."
+    difficulty: hard
+    reward_range: [0.0, 1.0]
+
+observation_space:
+  type: dict
+  fields:
+    - name: email
+      type: dict
+      description: "Email object with subject, body, sender"
+    - name: emails_remaining
+      type: int
+      description: "Number of emails left in this episode"
+    - name: valid_priorities
+      type: list
+      description: "Valid priority values"
+    - name: valid_categories
+      type: list
+      description: "Valid category values"
+    - name: valid_routes
+      type: list
+      description: "Valid routing destinations"
+
+action_space:
+  type: dict
+  fields:
+    - name: priority
+      type: string
+      values: [urgent, high, medium, low]
+    - name: category
+      type: string
+      values: [technical, billing, personal, business, product, newsletter, security, hr, legal, other]
+    - name: route
+      type: string
+      values: [engineering, finance, sales, hr_team, legal_team, security_team, no_action, management]
+
+reward:
+  type: float
+  range: [0.0, 1.0]
+  description: >
+    Composite reward: 0.4 for correct priority, 0.3 for correct category,
+    0.3 for correct routing. Partial credit given for adjacent priority levels.
+
+api:
+  reset_endpoint: /reset
+  step_endpoint: /step
+  state_endpoint: /state
+  tasks_endpoint: /tasks
+  port: 7860
+
+runtime:
+  framework: fastapi
+  python: "3.11"
+  docker: true
